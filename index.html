@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;color:#ffd6e7;height:100vh;font-family:Arial}
+canvas{position:fixed;inset:0;z-index:0}
+
+.overlay{position:relative;z-index:2;height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
+.content{display:flex;flex-direction:column;align-items:center;gap:30px}
+
+.text{font-size:clamp(2rem,6vw,4.5rem);font-weight:bold;color:#ff8fc7;text-shadow:0 0 20px #ff69b4;opacity:0;transform:translateY(20px);transition:.5s}
+.show{opacity:1;transform:translateY(0)}
+
+.heart{
+ display:none;
+ width:120px;
+ height:120px;
+ animation:heartbeat 1.2s infinite;
+ filter:drop-shadow(0 0 25px #ff4fa0);
+}
+
+@keyframes heartbeat{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.15)}
+}
+
+.btn{display:none;padding:14px 28px;border:none;border-radius:30px;background:#ff6fb5;color:white;font-weight:bold;cursor:pointer;box-shadow:0 0 15px #ff6fb5}
+
+.hidden{position:fixed;inset:0;display:none;z-index:5;background:black;overflow:hidden}
+
+#fireworks{position:absolute;inset:0;z-index:0}
+
+.gallery{
+ position:relative;
+ z-index:2;
+ min-height:100%;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ padding:40px 20px 60px;
+}
+
+.photos{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+}
+
+.photos img{
+ width:250px;
+ margin:10px;
+ border-radius:20px;
+ box-shadow:0 0 20px rgba(255,105,180,0.4);
+}
+
+.final{
+ margin-top:20px;
+ font-size:28px;
+ color:#ffd6e7;
+ text-shadow:0 0 15px #ff69b4;
+}
+
+.letter{
+ margin-top:18px;
+ max-width:780px;
+ padding:0 20px;
+ font-size:clamp(1rem,2.2vw,1.25rem);
+ line-height:1.8;
+ color:#ffd6e7;
+ text-align:center;
+ min-height:140px;
+ text-shadow:0 0 10px rgba(255,105,180,0.25);
+}
+
+.letter::after{
+ content:"|";
+ display:inline-block;
+ margin-left:4px;
+ animation:blink .8s infinite;
+ color:#ff8fc7;
+}
+
+.letter.done::after{display:none}
+
+@keyframes blink{
+ 0%,50%{opacity:1}
+ 51%,100%{opacity:0}
+}
+
+@media (max-width: 768px){
+ .photos img{width:80vw;max-width:280px}
+ .final{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="overlay">
+<div class="content">
+<div class="text" id="text"></div>
+
+<svg class="heart" id="heart" viewBox="0 0 32 29.6">
+<defs>
+<linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#ff9ad5"/>
+<stop offset="100%" stop-color="#ff4fa0"/>
+</linearGradient>
+</defs>
+<path fill="url(#grad)" d="M23.6,0c-3.4,0-6.4,2.2-7.6,5.2C14.8,2.2,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.3,16,21.2,16,21.2s16-11.9,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+</svg>
+
+<button class="btn" id="btn">One more thing</button>
+</div>
+</div>
+
+<div class="hidden" id="hidden">
+<canvas id="fireworks"></canvas>
+
+<div class="gallery">
+<div class="photos">
+<img src="photo1.jpg" alt="Photo 1">
+<img src="photo2.jpg" alt="Photo 2">
+<img src="photo3.jpg" alt="Photo 3">
+</div>
+<div class="final">You mean a lot to me</div>
+<div class="letter" id="letter"></div>
+</div>
+</div>
+
+<script>
+const text=document.getElementById("text");
+const heart=document.getElementById("heart");
+const btn=document.getElementById("btn");
+const letter=document.getElementById("letter");
+
+const sequence=["3","2","1","Happy Birthday","Marcell","I love you!"];
+let i=0;
+let typingStarted=false;
+
+function runSequence(){
+ if(i<sequence.length){
+  text.textContent=sequence[i];
+  text.classList.add("show");
+
+  setTimeout(()=>{
+   text.classList.remove("show");
+   i++;
+   setTimeout(runSequence,400);
+  },1500);
+ }else{
+  text.style.display="none";
+  heart.style.display="block";
+
+  setTimeout(()=>{
+   btn.style.display="block";
+  },1500);
+ }
+}
+runSequence();
+
+btn.onclick=()=>{
+ document.getElementById("hidden").style.display="block";
+ startFireworks();
+ if(!typingStarted){
+  startTypingLetter();
+  typingStarted=true;
+ }
+}
+
+function startTypingLetter(){
+ const message="My dear yellow happy birthday. I'm so glad I decided to play Evade that day, because now I have you. I wish you to be the happiest person in the world and achieve everything you want. Aku cinta kamu!";
+ letter.textContent="";
+ letter.classList.remove("done");
+ let index=0;
+
+ const timer=setInterval(()=>{
+  letter.textContent+=message.charAt(index);
+  index++;
+  if(index>=message.length){
+   clearInterval(timer);
+   letter.classList.add("done");
+  }
+ },45);
+}
+
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+const digits="0123456789";
+const fontSize=18;
+let columns=Math.floor(canvas.width/fontSize);
+let drops=Array(columns).fill(1);
+
+function resizeAll(){
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+ columns=Math.floor(canvas.width/fontSize);
+ drops=Array(columns).fill(1);
+ const fw=document.getElementById("fireworks");
+ fw.width=window.innerWidth;
+ fw.height=window.innerHeight;
+}
+window.addEventListener("resize",resizeAll);
+
+function draw(){
+ ctx.fillStyle="rgba(0,0,0,0.1)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#ff6fb5";
+ ctx.font=fontSize+"px monospace";
+
+ for(let i=0;i<drops.length;i++){
+  const t=digits[Math.floor(Math.random()*digits.length)];
+  ctx.fillText(t,i*fontSize,drops[i]*fontSize);
+  if(drops[i]*fontSize>canvas.height && Math.random()>0.975)drops[i]=0;
+  drops[i]++;
+ }
+}
+setInterval(draw,50);
+
+let fireworksStarted=false;
+function startFireworks(){
+ if(fireworksStarted) return;
+ fireworksStarted=true;
+
+ const fw=document.getElementById("fireworks");
+ const fctx=fw.getContext("2d");
+ fw.width=window.innerWidth;
+ fw.height=window.innerHeight;
+
+ let particles=[];
+
+ function createExplosion(x,y){
+  for(let i=0;i<30;i++){
+   particles.push({
+    x:x,
+    y:y,
+    speedX:(Math.random()-0.5)*6,
+    speedY:(Math.random()-0.5)*6,
+    life:100
+   });
+  }
+ }
+
+ function animate(){
+  fctx.fillStyle="rgba(0,0,0,0.2)";
+  fctx.fillRect(0,0,fw.width,fw.height);
+
+  particles.forEach((p,index)=>{
+   fctx.fillStyle="#ff6fb5";
+   fctx.beginPath();
+   fctx.arc(p.x,p.y,2,0,Math.PI*2);
+   fctx.fill();
+
+   p.x+=p.speedX;
+   p.y+=p.speedY;
+   p.life--;
+
+   if(p.life<=0){
+    particles.splice(index,1);
+   }
+  });
+
+  if(Math.random()<0.05){
+   createExplosion(Math.random()*fw.width,Math.random()*fw.height/2);
+  }
+
+  requestAnimationFrame(animate);
+ }
+
+ animate();
+}
+</script>
+
+</body>
+</html>
